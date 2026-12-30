@@ -4,6 +4,9 @@ class Singleton:
     def __init__(self,
                  value: str | int
                  ) -> None:
+        if not isinstance(value, str | int):
+            raise TypeError(f"Singletons must be formed of str or int")
+
         self.value = value
 
     def __str__(self) -> str:
@@ -29,6 +32,15 @@ class BinaryOperation:
         :param operator: The operand
         :param right_side: The part of the operation after the operand
         """
+        if not isinstance(left_side, Expression):
+            raise TypeError(f"The left side of the operation must be an Expression")
+        if not isinstance(operator, str):
+            raise TypeError(f"The operator must be a string")
+        elif operator.isalnum():
+            raise ValueError(f"The operator must not be alphanumeric")
+        if not isinstance(right_side, Expression):
+            raise TypeError(f"The right side of the operation must be an Expression")
+
         self.left_side = left_side
         self.operator = operator
         self.right_side = right_side
@@ -80,6 +92,11 @@ class Equation:
         :param left_side: The part of the equation before the equals sign
         :param right_side: The part of the equation after the equals sign
         """
+        if not isinstance(left_side, Expression):
+            raise TypeError(f"The left side of the equation must be an Expression")
+        if not isinstance(right_side, Expression):
+            raise TypeError(f"The right side of the equation must be an Expression")
+
         self.left_side = left_side
         self.right_side = right_side
 
