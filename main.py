@@ -15,6 +15,14 @@ class Singleton:
     def __repr__(self) -> str:
         return str(self)
 
+    def __eq__(self,
+               value: object,
+               /) -> bool:
+        return isinstance(value, Singleton) and value.value == self.value
+
+    def __hash__(self) -> int:
+        return hash(self.value)
+
 
 class BinaryOperation:
     left_side: Expression
@@ -75,6 +83,19 @@ class BinaryOperation:
             }"
         )
 
+    def __eq__(self,
+               value: object,
+               /) -> bool:
+        return (
+                isinstance(value, BinaryOperation)
+                and self.left_side == value.left_side
+                and self.operator == value.operator
+                and self.right_side == value.right_side
+        )
+
+    def __hash__(self) -> int:
+        return hash((self.left_side, self.operator, self.right_side))
+
 
 Expression = Singleton | BinaryOperation
 
@@ -105,3 +126,11 @@ class Equation:
 
     def __repr__(self) -> str:
         return str(self)
+
+    def __eq__(self,
+               value: object,
+               /) -> bool:
+        return isinstance(value, Equation) and self.left_side == value.left_side and self.right_side == value.right_side
+
+    def __hash__(self) -> int:
+        return hash((self.left_side, self.right_side))
