@@ -34,10 +34,34 @@ class BinaryOperation:
         self.right_side = right_side
 
     def __str__(self) -> str:
-        return f"{str(self.left_side)} {self.operator} ({str(self.right_side)})"
+        return (
+            f"{
+                f"({repr(self.left_side)})"
+                if isinstance(self.left_side, BinaryOperation) and self.left_side.operator != self.operator else
+                f"{repr(self.left_side)}"
+            } "
+            f"{self.operator} "
+            f"{
+                f"({str(self.right_side)})" 
+                if isinstance(self.right_side, BinaryOperation) else 
+                f"{str(self.right_side)}"
+            }"
+        )
 
     def __repr__(self) -> str:
-        return f"({repr(self.left_side)}) {self.operator} ({repr(self.right_side)})"
+        return (
+            f"{
+                f"({repr(self.left_side)})"
+                if isinstance(self.left_side, BinaryOperation) else
+                f"{repr(self.left_side)}"
+            } "
+            f"{self.operator} "
+            f"{
+                f"({str(self.right_side)})" 
+                if isinstance(self.right_side, BinaryOperation) else 
+                f"{str(self.right_side)}"
+            }"
+        )
 
 
 Expression = Singleton | BinaryOperation
