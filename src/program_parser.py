@@ -1,6 +1,7 @@
 import re
 
-from classes import Equation, parse, parse_equation
+from classes import Equation
+from parsers import parse, parse_equation
 from lean import rfl
 
 State = tuple[Equation, dict[str, Equation]]  # (goal, {name: assumptions})

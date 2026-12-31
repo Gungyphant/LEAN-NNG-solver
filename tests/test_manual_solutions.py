@@ -1,7 +1,8 @@
 import pytest
 
-from src.classes import *
-from src.lean import *
+from src.classes import Singleton, BinaryOperation, Expression, Equation
+from src.parsers import parse, parse_equation, parse_expression
+from src.lean import Proven, rfl
 
 
 def test_tutorial_one():
