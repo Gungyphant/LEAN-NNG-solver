@@ -1,0 +1,49 @@
+import re
+
+from classes import Equation, parse, parse_equation
+from lean import rfl
+
+State = tuple[Equation, dict[str, Equation]]  # (goal, {name: assumptions})
+
+
+def execute_line(line: str, state: State) -> State:
+    """Execute a line and return the state after doing so
+
+    :param line: The line to execute
+    :param state: The current state
+    :return: The state after executing the line
+    """
+    goal, assumptions = state
+    tactic, *rest = line.split(" ")
+
+    match tactic:
+        case "rfl":
+            goal = rfl(goal)
+
+    return goal, assumptions
+
+
+def execute_program(program: str) -> State:
+    """Execute a LEAN program
+
+    :param program: The LEAN program to execute
+    :raises Proven: If the program successfully proved the goal.
+    :return: The state of the goal and assumptions after executing the program, if it failed to prove the goal.
+    """
+    setup, *rest = program.splitlines()
+
+    match = re.match(r"^\w+ ((\([^)]+\)) (?P<assumptions>(\([^)]+\) )*))?: (?P<goal>.+) := .+$", setup)
+    assert match is not None
+    str_goal = match.group("goal")
+    goal = parse_equation(str_goal)
+    assumptions_bit = match.group("assumptions")
+    assumptions = {}
+    for named_assumption in re.findall(r"\([^)]+\)", assumptions_bit):
+        name, str_assumption = named_assumption[1:-1].split(" : ")
+        assumptions[name] = parse(str_assumption)
+
+    state = (goal, assumptions)
+    for line in rest:
+        state = execute_line(line, state)
+
+    return state
