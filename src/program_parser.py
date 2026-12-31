@@ -2,7 +2,7 @@ import re
 
 from classes import Equation
 from parsers import parse, parse_equation
-from lean import rfl
+from lean import rfl, rw
 
 State = tuple[Equation, dict[str, Equation]]  # (goal, {name: assumptions})
 
@@ -20,6 +20,12 @@ def execute_line(line: str, state: State) -> State:
     match tactic:
         case "rfl":
             goal = rfl(goal)
+
+        case "rw":
+            applied_assumption_strs = "".join(rest)[1:-1].split(",")
+            are_reversed = [n.endswith(r"\l") for n in applied_assumption_strs]
+            applied_assumptions = [state[1][n.replace(r"\l", "")] for n in applied_assumption_strs]
+            goal = rw(goal, list(zip(applied_assumptions, are_reversed)))
 
     return goal, assumptions
 
