@@ -1,4 +1,23 @@
-class Singleton:
+from abc import ABC, abstractmethod
+from typing import TypeVar
+
+T = TypeVar("T")
+
+
+class Statement(ABC):
+    @abstractmethod
+    def rw(self: T,
+           proof: Equation,
+           ) -> T:
+        """Execute rw on the statement
+
+        :param proof: The proof to rw in
+        :return: This statement after doing the rw
+        """
+        raise NotImplementedError()
+
+
+class Singleton(Statement):
     value: str | int   # variable or number
 
     def __init__(self,
@@ -23,8 +42,13 @@ class Singleton:
     def __hash__(self) -> int:
         return hash(self.value)
 
+    def rw(self: T,
+           proof: Equation,
+           ) -> T:
+        return proof.right_side if self == proof.left_side else Singleton(self.value)
 
-class BinaryOperation:
+
+class BinaryOperation(Statement):
     left_side: Expression
     right_side: Expression
     operator: str
@@ -96,11 +120,16 @@ class BinaryOperation:
     def __hash__(self) -> int:
         return hash((self.left_side, self.operator, self.right_side))
 
+    def rw(self: T,
+           proof: Equation,
+           ) -> T:
+        return BinaryOperation(self.left_side.rw(proof), self.operator, self.right_side.rw(proof))
+
 
 Expression = Singleton | BinaryOperation
 
 
-class Equation:
+class Equation(Statement):
     left_side: Expression
     right_side: Expression
 
@@ -134,3 +163,8 @@ class Equation:
 
     def __hash__(self) -> int:
         return hash((self.left_side, self.right_side))
+
+    def rw(self: T,
+           proof: Equation,
+           ) -> T:
+        return Equation(self.left_side.rw(proof), self.right_side.rw(proof))
