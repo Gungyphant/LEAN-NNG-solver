@@ -30,15 +30,7 @@ def execute_line(line: str, state: State) -> State:
     return goal, assumptions
 
 
-def execute_program(program: str) -> State:
-    """Execute a LEAN program
-
-    :param program: The LEAN program to execute
-    :raises Proven: If the program successfully proved the goal.
-    :return: The state of the goal and assumptions after executing the program, if it failed to prove the goal.
-    """
-    setup, *rest = program.splitlines()
-
+def parse_setup(setup: str) -> State:
     match = re.match(r"^\w+ ((\([^)]+\)) (?P<assumptions>(\([^)]+\) )*))?: (?P<goal>.+) := .+$", setup)
     assert match is not None
     str_goal = match.group("goal")
@@ -49,8 +41,18 @@ def execute_program(program: str) -> State:
         name, str_assumption = named_assumption[1:-1].split(" : ")
         assumptions[name] = parse(str_assumption)
 
-    state = (goal, assumptions)
+    return goal, assumptions
+
+
+def execute_program(program: str) -> State:
+    """Execute a LEAN program
+
+    :param program: The LEAN program to execute
+    :raises Proven: If the program successfully proved the goal.
+    :return: The state of the goal and assumptions after executing the program, if it failed to prove the goal.
+    """
+    setup, *rest = program.splitlines()
+    state = parse_setup(setup)
     for line in rest:
         state = execute_line(line, state)
-
     return state
