@@ -44,15 +44,22 @@ def parse_setup(setup: str) -> State:
     return goal, frozendict(assumptions)
 
 
-def execute_program(program: str) -> State:
+def execute_program(full_program: str, *, start_state: State | None = None) -> State:
     """Execute a LEAN program
 
-    :param program: The LEAN program to execute
+    :param full_program: The LEAN program to execute
+    :param start_state: The initial setup. If None, the setup line should be included at the start of the program
     :raises Proven: If the program successfully proved the goal.
     :return: The state of the goal and assumptions after executing the program, if it failed to prove the goal.
     """
-    setup, *rest = program.splitlines()
-    state = parse_setup(setup)
-    for line in rest:
+    program: list[str]
+    if start_state is None:
+        setup, *program = full_program.splitlines()
+        state = parse_setup(setup)
+    else:
+        program = full_program.splitlines()
+        state = start_state
+
+    for line in program:
         state = execute_line(line, state)
     return state
