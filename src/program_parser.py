@@ -4,7 +4,7 @@ from classes import Equation
 from parsers import parse, parse_equation
 from lean import rfl, rw
 
-State = tuple[Equation, dict[str, Equation]]  # (goal, {name: assumptions})
+State = tuple[Equation, frozendict[str, Equation]]  # (goal, {name: assumptions})
 
 
 def execute_line(line: str, state: State) -> State:
@@ -41,7 +41,7 @@ def parse_setup(setup: str) -> State:
         name, str_assumption = named_assumption[1:-1].split(" : ")
         assumptions[name] = parse(str_assumption)
 
-    return goal, assumptions
+    return goal, frozendict(assumptions)
 
 
 def execute_program(program: str) -> State:
